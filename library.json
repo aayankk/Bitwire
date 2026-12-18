@@ -1,0 +1,14 @@
+{
+  "name": "bitwire",
+  "version": "0.1.0",
+  "description": "Portable, UB-free bit fields, byte order and packet packing for embedded C. Header-only, C99, no malloc.",
+  "keywords": ["endian", "bitfield", "serialization", "packet", "crc", "embedded", "firmware"],
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*",
+  "headers": "bitwire.h",
+  "build": {
+    "includeDir": "include",
+    "srcFilter": ["-<*>"]
+  }
+}

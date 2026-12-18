@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests (strict warnings)
+        run: make test CC=${{ matrix.cc }}
+      - name: Sanitizers (ASan + UBSan)
+        run: make sanitize CC=${{ matrix.cc }}
+      - name: Example
+        run: make example CC=${{ matrix.cc }}
+      - name: Compiles as C++
+        run: g++ -std=c++11 -Wall -Wextra -Werror -Iinclude -x c++ -fsyntax-only tests/test_bitwire.c
+
+  cmake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build && cmake --build build && ctest --test-dir build --output-on-failure
+
+  arm-cross:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cpu: [cortex-m0, cortex-m4]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
+      - name: Cross-compile for ${{ matrix.cpu }}
+        run: |
+          for f in tests/test_bitwire.c examples/sensor_packet.c; do
+            arm-none-eabi-gcc -mcpu=${{ matrix.cpu }} -mthumb -std=c99 -Os \
+              -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror \
+              -Iinclude -c "$f" -o /tmp/out.o
+          done
+          arm-none-eabi-size /tmp/out.o
